@@ -42,7 +42,7 @@ export default async function TemporaryPage({ params }: RouteProps) {
   const { title, message } = pages[page];
   return (
     <main className="temporary">
-      <Link href="/">Back to Global Hair Saloon</Link>
+      <Link className="section-button" href="/">Back to Global Hair Saloon</Link>
       <h1>{title}</h1>
       <p>{message}</p>
       {page === "contact" && (
@@ -56,7 +56,7 @@ export default async function TemporaryPage({ params }: RouteProps) {
       )}
       {page === "booking" && (
         <p className="mt-5">
-          <a href="https://salon-website-tawny.vercel.app/#booking">
+          <a className="section-button" href="https://salon-website-tawny.vercel.app/#booking">
             Open salon booking
           </a>
         </p>

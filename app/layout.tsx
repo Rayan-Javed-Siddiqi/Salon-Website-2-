@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HomepageBackdrop } from "../components/homepage-backdrop";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +13,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <div className="site">
+          <HomepageBackdrop />
+          {children}
+        </div>
+      </body>
     </html>
   );
 }

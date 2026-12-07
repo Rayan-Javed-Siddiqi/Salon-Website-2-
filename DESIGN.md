@@ -4,9 +4,8 @@ The approved direction uses an open midnight-blue starfield with a violet rift a
 
 The miniature tools drift and rotate, catch metallic highlights, repel away from nearby pointers independently and spring home. Reduced motion shows a still scene. Keep the animation decorative and the actions usable with touch and keyboard.
 
+## Continuous homepage
 
-## Approved homepage sections
+A single fixed galaxy background and one pair of canvases carry the approved hero scene through every homepage section and local destination. The header and opening actions retain the approved layout, typography and color. Below, use the same typography and navy controls, and keep each section open to the shared background.
 
-Services use expandable rows. The Style Lab teaser pairs a short status message with a slowly moving violet line study and a link to the placeholder route. The gallery uses staggered frames with original photography. Visit & Book shows the Islamabad address, hours, phone and directions alongside a real salon interior. The booking button routes to the salon's current booking page through the local booking route.
-
-Intro / Philosophy and Reviews / Trust still need visual approval.
+Services expand in place. Style Lab links to a placeholder for the future simulator. The gallery is one horizontal strip of original salon photos, with automatic movement, manual arrows, touch scrolling, a pause control and reduced-motion support. The local trust section links to customer reviews on the salon's Maps listing. Visit & Book shows the address, hours, phone and directions, with booking routed to the salon's existing booking page.

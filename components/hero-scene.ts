@@ -221,16 +221,16 @@ export function mountHeroScene(
     pointer.y = event.clientY - rect.top;
     pointer.active = true;
   }
-  stage.addEventListener("pointermove", updatePointer, { signal });
-  stage.addEventListener("pointerdown", updatePointer, { signal });
-  for (const event of ["pointerleave", "pointerup", "pointercancel"])
-    stage.addEventListener(
-      event,
-      () => {
-        pointer.active = false;
-      },
-      { signal },
-    );
+  document.addEventListener("pointermove", updatePointer, { signal });
+  document.addEventListener("pointerdown", updatePointer, { signal });
+  function releasePointer() {
+    pointer.active = false;
+  }
+  for (const event of ["pointerup", "pointercancel"]) {
+    document.addEventListener(event, releasePointer, { signal });
+  }
+  document.documentElement.addEventListener("pointerleave", releasePointer, { signal });
+  window.addEventListener("blur", releasePointer, { signal });
   reduced.addEventListener("change", resize, { signal });
   addEventListener("resize", resize, { signal });
   resize();
