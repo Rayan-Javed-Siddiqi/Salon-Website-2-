@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BookingScreen } from "./booking-screen";
 import { GalleryStrip } from "./gallery-strip";
 
 const services = [
@@ -43,7 +44,11 @@ const reviews = [
 
 const directions = "https://maps.app.goo.gl/VbVcrJQ132Wo4tNg8?g_st=ic";
 
-export function HomepageSections() {
+export function HomepageSections({
+  bookingService,
+}: {
+  bookingService?: string | string[];
+}) {
   return (
     <div className="home-sections">
       <section
@@ -83,7 +88,11 @@ export function HomepageSections() {
                   <Link
                     className="section-button service-book"
                     aria-label={`Book now: ${name}`}
-                    href={`/booking?service=${id}`}
+                    href={{
+                      pathname: "/",
+                      query: { service: id },
+                      hash: "booking",
+                    }}
                   >
                     Book Now
                   </Link>
@@ -154,17 +163,11 @@ export function HomepageSections() {
       </section>
 
       <section
-        className="home-band booking-band"
+        className="booking-page"
         id="booking"
         aria-labelledby="booking-heading"
       >
-        <div className="home-section section-copy">
-          <h2 id="booking-heading">Book your next visit</h2>
-          <p>Choose a service and see the available times.</p>
-          <Link className="section-button" href="/booking">
-            Book Appointment
-          </Link>
-        </div>
+        <BookingScreen service={bookingService} embedded />
       </section>
 
       <section

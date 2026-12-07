@@ -333,17 +333,17 @@ details[open] .service-toggle::before { content: "−"; }
   --type-halo: #12329a;
   color: var(--type-blue);
 }
-.site :is(.brand, .section-copy h2, .booking-panel h1, .temporary h1) {
+.site :is(.brand, .section-copy h2, .booking-panel :is(h1, h2), .temporary h1) {
   position: relative;
   color: var(--title-blue);
   font-weight: 800;
   -webkit-text-stroke: .5px #a7c4ff;
   text-shadow: 0 0 10px #335bf7aa, 0 0 30px #142dad;
 }
-.section-copy h2, .booking-panel h1, .temporary h1 { width: fit-content; }
-.section-copy h2, .booking-panel h1, .temporary h1 { margin-inline: auto; }
+.section-copy h2, .booking-panel :is(h1, h2), .temporary h1 { width: fit-content; }
+.section-copy h2, .booking-panel :is(h1, h2), .temporary h1 { margin-inline: auto; }
 .visit-band h2 { margin-inline: 0; }
-.site :is(.brand, .section-copy h2, .booking-panel h1)::after {
+.site :is(.brand, .section-copy h2, .booking-panel :is(h1, h2))::after {
   content: "";
   pointer-events: none;
   position: absolute;
@@ -384,7 +384,7 @@ details[open] .service-toggle::before { content: "−"; }
   box-shadow: 0 1rem 4rem #03051699;
   font: 1rem/1.55 system-ui, sans-serif;
 }
-.booking-panel h1 {
+.booking-panel :is(h1, h2) {
   margin: .65rem auto 1rem;
   text-align: center;
   font: 800 clamp(2rem, 6vw, 3.4rem)/1.06 Georgia, serif;
@@ -420,7 +420,7 @@ details[open] .service-toggle::before { content: "−"; }
 @media (max-width: 700px) { .visit-band h2 { margin-inline: auto; } }
 @media (max-width: 470px) { .booking-fields { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
-  .site :is(.brand, .section-copy h2, .booking-panel h1)::after { animation: none; }
+  .site :is(.brand, .section-copy h2, .booking-panel :is(h1, h2))::after { animation: none; }
 }
 .gallery-controls button {
   display: grid;

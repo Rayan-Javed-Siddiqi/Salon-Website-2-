@@ -1,0 +1,40 @@
+import { BookingForm } from "./booking-form";
+import { dateFormat, services } from "../lib/booking-options";
+import { getStylists } from "../lib/booking-store";
+
+function bookingDateRange(now = Date.now()) {
+  return {
+    today: dateFormat.format(now),
+    lastDate: dateFormat.format(now + 60 * 86_400_000),
+  };
+}
+
+export function BookingScreen({
+  service,
+  embedded = false,
+}: {
+  service?: string | string[];
+  embedded?: boolean;
+}) {
+  const initialService =
+    services.find((item) => item.id === service)?.id ?? services[0].id;
+  const { today, lastDate } = bookingDateRange();
+  const whatsapp = process.env.BOOKING_WHATSAPP_NUMBER;
+
+  return (
+    <BookingForm
+      key={initialService}
+      initialService={initialService}
+      embedded={embedded}
+      stylists={getStylists().map(({ id, name }) => ({ id, name }))}
+      whatsapp={
+        whatsapp && /^\d{7,15}$/.test(whatsapp)
+          ? `https://wa.me/${whatsapp}`
+          : undefined
+      }
+      today={today}
+      lastDate={lastDate}
+      localOnly={!process.env.VERCEL}
+    />
+  );
+}

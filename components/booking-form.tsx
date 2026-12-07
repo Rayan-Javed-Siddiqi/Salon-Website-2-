@@ -28,6 +28,7 @@ export function BookingForm({
   stylists,
   whatsapp,
   initialService,
+  embedded,
   localOnly,
   today,
   lastDate,
@@ -35,6 +36,7 @@ export function BookingForm({
   stylists: StylistOption[];
   whatsapp?: string;
   initialService: string;
+  embedded: boolean;
   localOnly: boolean;
   today: string;
   lastDate: string;
@@ -57,16 +59,19 @@ export function BookingForm({
 
   useEffect(() => {
     function applyManageLink() {
-      const code = location.hash.match(/^#manage=([a-f0-9]{48})$/)?.[1];
+      const code = location.hash.match(
+        /^#(?:booking[&])?manage=([a-f0-9]{48})$/,
+      )?.[1];
       if (code) {
         setToken(code);
         setMode("lookup");
+        if (embedded) document.getElementById("booking")?.scrollIntoView();
       }
     }
     applyManageLink();
     window.addEventListener("hashchange", applyManageLink);
     return () => window.removeEventListener("hashchange", applyManageLink);
-  }, []);
+  }, [embedded]);
 
   useEffect(() => {
     if (
@@ -114,7 +119,11 @@ export function BookingForm({
   }
 
   function openNew() {
-    history.replaceState(null, "", location.pathname);
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + (embedded ? "#booking" : ""),
+    );
     setError("");
     setNotice("");
     setConfirmCancel(false);
@@ -170,7 +179,11 @@ export function BookingForm({
       const bookingToken = result.token ?? token.trim();
       setToken(bookingToken);
       if (action !== "cancel")
-        history.replaceState(null, "", `#manage=${bookingToken}`);
+        history.replaceState(
+          null,
+          "",
+          `#${embedded ? "booking&" : ""}manage=${bookingToken}`,
+        );
       setMode("receipt");
       setConfirmCancel(false);
       setNotice(action === "reschedule" ? "Appointment rescheduled." : "");
@@ -213,10 +226,12 @@ export function BookingForm({
 
   return (
     <div className="booking-panel">
-      <Link className="booking-home" href="/#booking">
-        ← Global Hair Saloon
-      </Link>
-      <h1>{title}</h1>
+      {!embedded && (
+        <Link className="booking-home" href="/#booking">
+          ← Global Hair Saloon
+        </Link>
+      )}
+      {embedded ? <h2 id="booking-heading">{title}</h2> : <h1>{title}</h1>}
       {localOnly && (
         <p className="booking-note">
           This booking is saved on the local server and is separate from the
