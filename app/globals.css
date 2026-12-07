@@ -160,3 +160,129 @@ a:focus-visible {
     animation: none;
   }
 }
+
+.home-sections {
+  background: linear-gradient(180deg, #090a16 0%, #111022 45%, #0c0d1b 100%);
+}
+.home-section {
+  --section-text: #cbc0db;
+  --section-accent: #d2adfa;
+  --section-line: #382e4b;
+  width: min(100% - 3rem, 68rem);
+  margin-inline: auto;
+  padding-block: clamp(4.5rem, 10vw, 9rem);
+  border-bottom: 1px solid var(--section-line);
+}
+.home-section h2 {
+  font-size: clamp(2.65rem, 5.4vw, 4.8rem);
+  line-height: 1.06;
+  letter-spacing: -.035em;
+}
+.section-label {
+  margin-bottom: 1.05rem;
+  font: 0.75rem/1.2 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  color: var(--section-accent);
+}
+.service-section, .lab-section, .visit-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 7vw, 6rem);
+  align-items: center;
+}
+.service-section { align-items: start; }
+.service-list { border-top: 1px solid var(--section-line); }
+.service-list details { border-bottom: 1px solid var(--section-line); }
+.service-list summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  cursor: pointer;
+  padding: 1.15rem .2rem;
+  font-size: clamp(1.25rem, 2.25vw, 1.65rem);
+  list-style: none;
+}
+.service-list summary::-webkit-details-marker { display: none; }
+.service-list summary:focus-visible { outline: 2px solid #f4ddff; outline-offset: 4px; }
+.service-toggle { position: relative; flex: 0 0 .8rem; height: .8rem; color: var(--section-accent); }
+.service-toggle::before, .service-toggle::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - .5px) 0 auto;
+  border-top: 1px solid currentColor;
+}
+.service-toggle::after { transform: rotate(90deg); }
+details[open] .service-toggle::after { display: none; }
+.service-list details p, .section-copy > p:not(.section-label), .section-copy address {
+  font: 1rem/1.65 system-ui, sans-serif;
+  color: var(--section-text);
+}
+.service-list details p { padding: 0 .2rem 1.1rem; max-width: 42ch; }
+.section-copy > p:not(.section-label) { margin-top: 1.15rem; }
+.section-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .55rem 1.05rem;
+  border: 1px solid #8f7fa7;
+  border-radius: 99px;
+  background: #17182e;
+  font: .9rem/1.25 system-ui, sans-serif;
+}
+.section-button:hover { background: #222242; }
+.section-button-primary { color: #170d26; background: #e0c6f9; border-color: #e0c6f9; }
+.section-button-primary:hover { background: #f0dcff; }
+.lab-section .section-button { margin-top: 1.55rem; }
+.lab-visual {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: min(100%, 25rem);
+  aspect-ratio: 1.16;
+  justify-self: center;
+  background: radial-gradient(ellipse at center, #49277b99, #1e143c77 45%, transparent 72%);
+}
+.lab-orbit { position: relative; width: 71%; aspect-ratio: 1; animation: orbit-drift 13s ease-in-out infinite alternate; }
+.lab-orbit span {
+  position: absolute;
+  inset: 15% 0;
+  border: 1px solid #c59bfa60;
+  border-radius: 40% 55% 48% 55%;
+  transform: translateY(var(--shift)) rotate(var(--angle)) rotateX(var(--tilt));
+}
+@keyframes orbit-drift { to { transform: translateY(-10px) rotate(11deg); } }
+.salon-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.75rem, 3vw, 2.4rem);
+  align-items: start;
+  margin-top: clamp(2rem, 5vw, 3.6rem);
+}
+.gallery-frame, .visit-photo {
+  padding: .25rem;
+  background: #211a35;
+  border: 1px solid #5a4770;
+}
+.gallery-frame img, .visit-photo img { display: block; width: 100%; }
+.gallery-frame img { aspect-ratio: 4 / 5; height: auto; object-fit: cover; }
+.gallery-frame:nth-child(n+4) img { aspect-ratio: 5 / 4; }
+.gallery-frame:nth-child(3n+2) { transform: translateY(-.65rem); }
+.gallery-frame:nth-child(3n) { transform: translateY(.5rem); }
+.visit-section { border-bottom: 0; }
+.visit-photo { justify-self: end; width: min(100%, 24rem); }
+.visit-photo img { height: auto; }
+.section-copy address { display: grid; gap: .65rem; margin-top: 1.35rem; font-style: normal; }
+.section-copy address a { text-decoration: underline; text-underline-offset: .18rem; }
+.visit-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.6rem; }
+@media (max-width: 700px) {
+  .service-section, .lab-section, .visit-section { grid-template-columns: minmax(0, 1fr); }
+  .lab-visual { justify-self: center; width: min(83%, 20rem); }
+  .salon-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery-frame:nth-child(n) { transform: none; margin: 0; }
+  .gallery-frame:nth-child(n) img { aspect-ratio: 4 / 5; }
+  .visit-photo { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .lab-orbit { animation: none; } }

@@ -31,14 +31,14 @@ export function Hero() {
           Global Hair Saloon
         </h1>
         <nav className="hero-nav" aria-label="Main navigation">
-          <Link href="/services">Services</Link>
-          <Link href="/gallery">Gallery</Link>
-          <Link href="/contact">Contact</Link>
+          <Link href="#services">Services</Link>
+          <Link href="#gallery">Gallery</Link>
+          <Link href="#contact">Contact</Link>
         </nav>
       </header>
       <div className="actions">
         <Link href="/booking">Book Appointment</Link>
-        <Link href="/style-lab">Explore Style Lab</Link>
+        <Link href="#style-lab">Explore Style Lab</Link>
       </div>
     </section>
   );
