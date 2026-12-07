@@ -469,3 +469,65 @@ details[open] .service-toggle::before { content: "−"; }
 @media (max-width: 700px) {
   .salon-reviews { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Motion details use the existing violet rift and stay behind the controls. */
+.homepage-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 71% 41%, #764cff6b, transparent 34%),
+    radial-gradient(ellipse at 31% 64%, #b071ff38, transparent 29%);
+  mix-blend-mode: screen;
+  opacity: .2;
+}
+.homepage-backdrop { overflow: clip; }
+.homepage-backdrop canvas { z-index: 1; }
+:is(.hero-nav a, .actions a, .section-button, .gallery-controls button) {
+  transition: transform .24s cubic-bezier(.2,.65,.3,1),
+    background-color .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.hero-nav a, .actions a, .section-button, .gallery-controls button):hover {
+    transform: translateY(-2px);
+    border-color: #b4c4fa;
+    box-shadow: 0 6px 22px #39289470;
+  }
+  :is(.actions a, .section-button, .gallery-controls button):active { transform: translateY(0) scale(.98); }
+  :is(.gallery-track li, .salon-reviews figure, .visit-photo) {
+    transition: border-color .24s ease, box-shadow .24s ease;
+  }
+  :is(.gallery-track li, .salon-reviews figure, .visit-photo):hover {
+    border-color: #a8b9f6;
+    box-shadow: 0 0 20px #6551d05e;
+  }
+  .gallery-track img { transition: transform .45s cubic-bezier(.2,.65,.3,1); }
+  .gallery-track li:hover img { transform: scale(1.035); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .homepage-backdrop::before { animation: rift-light 12s ease-in-out infinite alternate; }
+}
+@keyframes rift-light {
+  from { opacity: .15; transform: translate3d(-1%, 1%, 0); }
+  to { opacity: .47; transform: translate3d(1%, -1%, 0); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home-band .home-section, .home-band .gallery-strip, #booking .booking-panel {
+      animation: section-arrival linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    #booking:target .booking-panel, #booking:focus-within .booking-panel { animation: none; }
+  }
+}
+@keyframes section-arrival {
+  from { opacity: .7; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .homepage-backdrop::before { animation: none; }
+  :is(.hero-nav a, .actions a, .section-button, .gallery-controls button, .gallery-track img,
+    .gallery-track li, .salon-reviews figure, .visit-photo) { transition: none; transform: none; }
+}

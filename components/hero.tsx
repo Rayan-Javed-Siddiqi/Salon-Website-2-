@@ -15,7 +15,7 @@ export function Hero() {
         </nav>
       </header>
       <div className="actions">
-        <Link href="#booking">Book Appointment</Link>
+        <a href="#booking">Book Appointment</a>
         <Link href="#style-lab">Explore Style Lab</Link>
       </div>
     </section>

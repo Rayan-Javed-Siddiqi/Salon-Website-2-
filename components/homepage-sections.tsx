@@ -166,6 +166,7 @@ export function HomepageSections({
         className="booking-page"
         id="booking"
         aria-labelledby="booking-heading"
+        tabIndex={-1}
       >
         <BookingScreen service={bookingService} embedded />
       </section>

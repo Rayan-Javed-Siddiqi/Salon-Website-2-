@@ -96,12 +96,61 @@ export function mountHeroScene(
   const context = field.getContext("2d");
   if (!context) return;
   const brush: CanvasRenderingContext2D = context;
+
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const pointer = { x: 0, y: 0, active: false };
-  let width = 0,
-    height = 0,
-    frame = 0,
-    last = 0;
+  const pointer = {
+    x: 0,
+    y: 0,
+    targetX: 0,
+    targetY: 0,
+    strength: 0,
+    active: false,
+  };
+  const shapes = [
+    "M-6 4A3 3 0 1 0-12 4A3 3 0 1 0-6 4M-6 -4A3 3 0 1 0-12 -4A3 3 0 1 0-6 -4M-6 3L12 -5 2 0 12 5 -6 -3",
+    "M-13 4V-5H13V-2H-10V4M-7 -2V4M-4 -2V4M-1 -2V4M2 -2V4M5 -2V4M8 -2V4M11 -2V4",
+    "M-12 -3Q-13 0-12 3L4 4 8 6H12V-6H8L4 -4ZM7 -4V4M10 -5V5",
+    "M-12 0L8 -4 12 -1 9 3ZM-10 0L9 1M4 -3L7 2",
+    "M-12 -2H0Q-1 -5 4 -5H10Q13 -5 13 0Q13 5 10 5H4Q-1 5 0 2H-12ZM3 -4V4M6 -4V4M9 -4V4",
+  ].map((path) => new Path2D(path));
+
+  // Prepaint different angles of the metallic highlight, so frames only draw images.
+  const sprites = shapes.map((shape, kind) =>
+    Array.from({ length: 12 }, (_, index) => {
+      const sprite = document.createElement("canvas");
+      sprite.width = 120;
+      sprite.height = 72;
+      const paint = sprite.getContext("2d");
+      if (!paint) return sprite;
+      paint.setTransform(4, 0, 0, 4, 60, 36);
+      paint.lineJoin = "round";
+      paint.lineCap = "round";
+      paint.strokeStyle = "#171b41";
+      paint.lineWidth = 2.15;
+      paint.stroke(shape);
+
+      const light = 0.15 + (index / 11) * 0.7;
+      const metal = paint.createLinearGradient(-12, -6, 12, 6);
+      metal.addColorStop(0, "#5c5881");
+      metal.addColorStop(light - 0.1, "#777db0");
+      metal.addColorStop(light, "#fff4ff");
+      metal.addColorStop(light + 0.08, "#adbaff");
+      metal.addColorStop(1, "#44426c");
+      paint.fillStyle = metal;
+      paint.strokeStyle = metal;
+      paint.lineWidth = 1.35;
+      if (kind >= 2) paint.fill(shape);
+      paint.stroke(shape);
+      return sprite;
+    }),
+  );
+
+  let width = 0;
+  let height = 0;
+  let frame = 0;
+  let last = 0;
+  let elapsed = 0;
+  let compact = false;
   let tools: {
     x: number;
     y: number;
@@ -111,19 +160,15 @@ export function mountHeroScene(
     vy: number;
     phase: number;
     depth: number;
+    rate: number;
     kind: number;
   }[] = [];
-  const shapes = [
-    "M-6 4A3 3 0 1 0-12 4A3 3 0 1 0-6 4M-6 -4A3 3 0 1 0-12 -4A3 3 0 1 0-6 -4M-6 3L12 -5 2 0 12 5 -6 -3",
-    "M-13 4V-5H13V-2H-10V4M-7 -2V4M-4 -2V4M-1 -2V4M2 -2V4M5 -2V4M8 -2V4M11 -2V4",
-    "M-12 -3Q-13 0-12 3L4 4 8 6H12V-6H8L4 -4ZM7 -4V4M10 -5V5",
-    "M-12 0L8 -4 12 -1 9 3ZM-10 0L9 1M4 -3L7 2",
-    "M-12 -2H0Q-1 -5 4 -5H10Q13 -5 13 0Q13 5 10 5H4Q-1 5 0 2H-12ZM3 -4V4M6 -4V4M9 -4V4",
-  ].map((path) => new Path2D(path));
+
   function resize() {
     width = stage.clientWidth;
     height = stage.clientHeight;
-    const ratio = Math.min(devicePixelRatio, 1.75);
+    compact = width < 650;
+    const ratio = Math.min(devicePixelRatio, compact ? 1.25 : 1.65);
     field.width = Math.round(width * ratio);
     field.height = Math.round(height * ratio);
     brush.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -132,110 +177,165 @@ export function mountHeroScene(
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
     };
-    const columns = width < 650 ? 8 : 13;
-    tools = Array.from({ length: columns * 8 }, (_, i) => ({
-      x: (((i % columns) + 0.14 + random() * 0.72) / columns) * width,
-      y: ((Math.floor(i / columns) + 0.1 + random() * 0.8) / 8) * height,
+    const columns = compact ? 8 : 13;
+    const rows = compact ? 7 : 8;
+    tools = Array.from({ length: columns * rows }, (_, index) => ({
+      x: (((index % columns) + 0.16 + random() * 0.68) / columns) * width,
+      y:
+        ((Math.floor(index / columns) + 0.13 + random() * 0.74) / rows) *
+        height,
       dx: 0,
       dy: 0,
       vx: 0,
       vy: 0,
-      phase: random() * 6.28,
-      depth: 0.36 + random() * 0.72,
-      kind: i % shapes.length,
-    }));
-    start();
+      phase: random() * Math.PI * 2,
+      depth: 0.35 + random() * 0.68,
+      rate: 0.21 + random() * 0.32,
+      kind: index % shapes.length,
+    })).sort((left, right) => left.depth - right.depth);
+    restart();
   }
-  function draw(ms: number) {
-    const t = ms / 1000,
-      dt = Math.min(0.032, (ms - last) / 1000) || 0.016;
-    last = ms;
+
+  function draw(now: number) {
+    const motion = !reduced.matches;
+    const interval = now - last;
+    if (motion && compact && interval < 30 && frame) {
+      frame = requestAnimationFrame(draw);
+      return;
+    }
+    const dt = motion ? Math.min(0.05, Math.max(0, interval) / 1000) : 0;
+    last = now;
+    elapsed += dt;
+    const follow = 1 - Math.exp(-14 * dt);
+    pointer.x += (pointer.targetX - pointer.x) * follow;
+    pointer.y += (pointer.targetY - pointer.y) * follow;
+    pointer.strength += (Number(pointer.active) - pointer.strength) * follow;
+
     brush.clearRect(0, 0, width, height);
+    const radius = compact ? 106 : 172;
+    const steps = Math.max(1, Math.ceil(dt / (1 / 100)));
+    const step = dt / steps;
+    const damping = Math.exp(-7.5 * step);
+
     for (const tool of tools) {
-      const { x, y, phase, depth, kind } = tool;
-      const moving = !reduced.matches;
-      const driftX = moving ? Math.cos(t * 0.53 + phase) * 12 * depth : 0;
-      const driftY = moving ? Math.sin(t * 0.66 + phase) * 18 * depth : 0;
-      const px = x + driftX + tool.dx,
-        py = y + driftY + tool.dy;
-      if (moving) {
-        const dx = px - pointer.x,
-          dy = py - pointer.y,
-          d = Math.hypot(dx, dy);
-        const radius = width < 650 ? 94 : 150;
-        const force = pointer.active
-          ? Math.pow(Math.max(0, 1 - d / radius), 1.45) * 7400
-          : 0;
-        const damping = Math.exp(-7 * dt);
-        tool.vx =
-          (tool.vx + ((dx / (d || 1)) * force - tool.dx * 13) * dt) * damping;
-        tool.vy =
-          (tool.vy + ((dy / (d || 1)) * force - tool.dy * 13) * dt) * damping;
-        tool.dx += tool.vx * dt;
-        tool.dy += tool.vy * dt;
+      const { phase, depth, rate, kind } = tool;
+      const wave = elapsed * rate;
+      const parallax = motion ? pointer.strength * depth * depth : 0;
+      const homeX =
+        tool.x +
+        (motion ? Math.cos(wave + phase) * (5 + 13 * depth) : 0) -
+        (pointer.x / (width || 1) - 0.5) * 14 * parallax;
+      const homeY =
+        tool.y +
+        (motion ? Math.sin(wave * 1.16 + phase) * (8 + 16 * depth) : 0) -
+        (pointer.y / (height || 1) - 0.5) * 10 * parallax;
+
+      if (motion) {
+        // The pointer shifts each tool's spring target. The spring itself stays continuous.
+        const x = homeX - pointer.x;
+        const y = homeY - pointer.y;
+        const distance = Math.hypot(x, y);
+        const falloff = Math.max(0, 1 - distance / radius);
+        const reach =
+          falloff *
+          falloff *
+          (3 - 2 * falloff) *
+          pointer.strength *
+          (33 + depth * 68);
+        const targetX = reach * (distance > 2 ? x / distance : Math.cos(phase));
+        const targetY = reach * (distance > 2 ? y / distance : Math.sin(phase));
+        for (let index = 0; index < steps; index++) {
+          tool.vx = (tool.vx + (targetX - tool.dx) * 32 * step) * damping;
+          tool.vy = (tool.vy + (targetY - tool.dy) * 32 * step) * damping;
+          tool.dx += tool.vx * step;
+          tool.dy += tool.vy * step;
+        }
       }
+
+      const tilt = phase + wave * 1.3;
+      const light = Math.round((Math.sin(tilt) * 0.5 + 0.5) * 11);
+      const scale = (compact ? 0.49 : 0.66) * (0.26 + depth * 0.82);
+      const projectedWidth =
+        30 * scale * (0.48 + 0.52 * Math.abs(Math.cos(tilt)));
+      const projectedHeight = 18 * scale;
       brush.save();
-      brush.translate(px, py);
-      brush.rotate(phase + (moving ? t * 0.33 : 0));
-      const scale = depth * (width < 650 ? 0.54 : 0.69);
-      brush.scale(
-        scale *
-          (0.65 + 0.35 * Math.abs(Math.cos(phase + (moving ? t * 0.73 : 0)))),
-        scale,
+      brush.globalAlpha = 0.23 + depth * 0.63;
+      brush.translate(homeX + tool.dx, homeY + tool.dy);
+      brush.rotate(
+        phase + Math.sin(wave * 0.7 + phase) * 0.36 + tool.vx * 0.0014,
       );
-      const turn = phase + (moving ? t * 0.73 : 0);
-      const shine = 0.45 + 0.46 * Math.sin(turn);
-      const highlight = Math.max(0.12, Math.min(0.88, shine));
-      brush.globalAlpha = Math.min(1, 0.43 + depth * 0.53);
-      brush.lineWidth = 1.65;
-      brush.lineCap = "round";
-      brush.lineJoin = "round";
-      const metal = brush.createLinearGradient(-12, -7, 12, 7);
-      metal.addColorStop(0, "#9c9bbc");
-      metal.addColorStop(Math.max(0.03, highlight - 0.19), "#292844");
-      metal.addColorStop(highlight, "#fff7ff");
-      metal.addColorStop(Math.min(0.97, highlight + 0.11), "#a49dcf");
-      metal.addColorStop(1, "#665588");
-      brush.strokeStyle = "#15132d";
-      brush.lineWidth = 2.45;
-      brush.stroke(shapes[kind]);
-      brush.fillStyle = metal;
-      brush.strokeStyle = metal;
-      brush.lineWidth = 1.45;
-      if (kind >= 2) brush.fill(shapes[kind]);
-      brush.stroke(shapes[kind]);
+      brush.drawImage(
+        sprites[kind][light],
+        -projectedWidth / 2,
+        -projectedHeight / 2,
+        projectedWidth,
+        projectedHeight,
+      );
       brush.restore();
     }
-    frame = reduced.matches ? 0 : requestAnimationFrame(draw);
+    frame = motion && !document.hidden ? requestAnimationFrame(draw) : 0;
   }
-  function start() {
+
+  function restart() {
     cancelAnimationFrame(frame);
+    frame = 0;
     last = performance.now();
     draw(last);
   }
+
   const listeners = new AbortController();
   const { signal } = listeners;
   function updatePointer(event: PointerEvent) {
-    const rect = stage.getBoundingClientRect();
-    pointer.x = event.clientX - rect.left;
-    pointer.y = event.clientY - rect.top;
+    if (
+      reduced.matches ||
+      (event.pointerType === "touch" && event.type === "pointermove")
+    )
+      return;
+    if (!pointer.active && pointer.strength < 0.05) {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+    }
+    pointer.targetX = event.clientX;
+    pointer.targetY = event.clientY;
     pointer.active = true;
   }
-  document.addEventListener("pointermove", updatePointer, { signal });
-  document.addEventListener("pointerdown", updatePointer, { signal });
   function releasePointer() {
     pointer.active = false;
   }
-  for (const event of ["pointerup", "pointercancel"]) {
-    document.addEventListener(event, releasePointer, { signal });
+  function onVisibilityChange() {
+    if (document.hidden) releasePointer();
+    restart();
   }
-  document.documentElement.addEventListener("pointerleave", releasePointer, { signal });
+
+  document.addEventListener("pointermove", updatePointer, {
+    passive: true,
+    signal,
+  });
+  document.addEventListener("pointerdown", updatePointer, {
+    passive: true,
+    signal,
+  });
+  document.addEventListener(
+    "pointerup",
+    (event) => {
+      if (event.pointerType === "touch") releasePointer();
+    },
+    { signal },
+  );
+  document.addEventListener("pointercancel", releasePointer, { signal });
+  document.documentElement.addEventListener("pointerleave", releasePointer, {
+    signal,
+  });
+  document.addEventListener("visibilitychange", onVisibilityChange, { signal });
   window.addEventListener("blur", releasePointer, { signal });
   reduced.addEventListener("change", resize, { signal });
-  addEventListener("resize", resize, { signal });
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(stage);
   resize();
+
   return () => {
     listeners.abort();
+    resizeObserver.disconnect();
     cancelAnimationFrame(frame);
   };
 }
