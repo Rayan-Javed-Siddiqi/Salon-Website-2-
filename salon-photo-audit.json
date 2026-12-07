@@ -1,0 +1,80 @@
+[
+  {
+    "source": "/images/interior1.png",
+    "width": 414,
+    "height": 289,
+    "asset": "/salon/interior1.webp"
+  },
+  {
+    "source": "/images/exterior2.png",
+    "width": 362,
+    "height": 301,
+    "asset": "/salon/exterior2.webp"
+  },
+  {
+    "source": "/images/exterior3.png",
+    "width": 358,
+    "height": 255,
+    "asset": "/salon/exterior3.webp"
+  },
+  {
+    "source": "/images/Screenshot%202026-05-18%20184151.png",
+    "width": 366,
+    "height": 462,
+    "asset": "/salon/screenshot-2026-05-18-184151.webp"
+  },
+  {
+    "source": "/images/Screenshot%202026-05-18%20184204.png",
+    "width": 363,
+    "height": 438,
+    "asset": "/salon/screenshot-2026-05-18-184204.webp"
+  },
+  {
+    "source": "/images/Screenshot%202026-05-18%20184212.png",
+    "width": 362,
+    "height": 458,
+    "asset": "/salon/screenshot-2026-05-18-184212.webp"
+  },
+  {
+    "source": "/images/Screenshot%202026-05-18%20184158.png",
+    "width": 361,
+    "height": 263,
+    "asset": "/salon/screenshot-2026-05-18-184158.webp"
+  },
+  {
+    "source": "/images/Screenshot%202026-05-18%20184225.png",
+    "width": 362,
+    "height": 441,
+    "asset": "/salon/screenshot-2026-05-18-184225.webp"
+  },
+  {
+    "source": "/images/Screenshot%202026-05-18%20184232.png",
+    "width": 365,
+    "height": 362,
+    "asset": "/salon/screenshot-2026-05-18-184232.webp"
+  },
+  {
+    "source": "/images/Screenshot%202026-05-18%20184219.png",
+    "width": 358,
+    "height": 258,
+    "asset": "/salon/screenshot-2026-05-18-184219.webp"
+  },
+  {
+    "source": "/images/interior2.png",
+    "width": 408,
+    "height": 500,
+    "asset": "/salon/interior2.webp"
+  },
+  {
+    "source": "/images/interior3.png",
+    "width": 405,
+    "height": 504,
+    "asset": "/salon/interior3.webp"
+  },
+  {
+    "source": "/images/interior4.png",
+    "width": 366,
+    "height": 427,
+    "asset": "/salon/interior4.webp"
+  }
+]
