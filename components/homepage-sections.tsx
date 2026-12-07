@@ -4,19 +4,40 @@ import { GalleryStrip } from "./gallery-strip";
 
 const services = [
   {
+    id: "haircut",
     name: "Haircuts",
     description:
       "A tidy-up, a fresh fade, or a change of shape. Talk through the look with your stylist before the cut.",
   },
   {
+    id: "beard",
     name: "Beard grooming",
     description:
       "Beard trims and shaping, from a light clean-up to a more defined outline.",
   },
   {
+    id: "styling",
     name: "Styling",
     description:
       "A finish that suits your haircut and how you like to wear it.",
+  },
+];
+
+const reviews = [
+  {
+    name: "Qasim Masood",
+    excerpt:
+      "The staff is very good specially their behaviour and safder bhai is very competent a do their work with dedication",
+  },
+  {
+    name: "H M SALEEM ASLAM",
+    excerpt:
+      "Masha Allah very nice, it is a very best salon, Sawdar Bhai's, he does cutting in a good manner",
+  },
+  {
+    name: "Sajjad Ullah",
+    excerpt:
+      "I had an amazing experience with global's staff and there service as well higenic and friendly environment",
   },
 ];
 
@@ -50,14 +71,23 @@ export function HomepageSections() {
             <p className="section-label">Services</p>
             <h2 id="services-heading">The craft</h2>
             <div className="service-list">
-              {services.map(({ name, description }) => (
-                <details key={name} name="salon-service">
-                  <summary>
-                    {name}
-                    <span className="service-toggle" aria-hidden="true" />
-                  </summary>
-                  <p>{description}</p>
-                </details>
+              {services.map(({ id, name, description }) => (
+                <div className="service-entry" key={id}>
+                  <details name="salon-service">
+                    <summary>
+                      {name}
+                      <span className="service-toggle" aria-hidden="true" />
+                    </summary>
+                    <p>{description}</p>
+                  </details>
+                  <Link
+                    className="section-button service-book"
+                    aria-label={`Book now: ${name}`}
+                    href={`/booking?service=${id}`}
+                  >
+                    Book Now
+                  </Link>
+                </div>
               ))}
             </div>
           </div>
@@ -100,7 +130,23 @@ export function HomepageSections() {
       >
         <div className="home-section section-copy">
           <h2 id="trust-heading">Reviews</h2>
-          <p>Read customer reviews on the salon’s Google Maps listing.</p>
+          <ul className="salon-reviews" aria-label="Selected Google reviews">
+            {reviews.map(({ name, excerpt }) => (
+              <li key={name}>
+                <figure>
+                  <span
+                    className="review-rating"
+                    role="img"
+                    aria-label="5 out of 5 stars"
+                  >
+                    ★★★★★
+                  </span>
+                  <blockquote>{excerpt}…</blockquote>
+                  <figcaption>{name}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
           <a className="section-button" href={directions}>
             Read customer reviews
           </a>

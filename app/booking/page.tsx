@@ -1,5 +1,5 @@
 import { BookingForm } from "../../components/booking-form";
-import { dateFormat } from "../../lib/booking-options";
+import { dateFormat, services } from "../../lib/booking-options";
 import { getStylists } from "../../lib/booking-store";
 
 export const metadata = { title: "Book Appointment" };
@@ -12,7 +12,14 @@ function bookingDateRange(now = Date.now()) {
   };
 }
 
-export default function BookingPage() {
+export default async function BookingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ service?: string | string[] }>;
+}) {
+  const { service } = await searchParams;
+  const initialService =
+    services.find((item) => item.id === service)?.id ?? services[0].id;
   const { today, lastDate } = bookingDateRange();
   const whatsapp = process.env.BOOKING_WHATSAPP_NUMBER;
   return (
@@ -26,7 +33,9 @@ export default function BookingPage() {
         }
         today={today}
         lastDate={lastDate}
-        localPreview={!process.env.BOOKING_STYLISTS_JSON && !process.env.VERCEL}
+        key={initialService}
+        initialService={initialService}
+        localOnly={!process.env.VERCEL}
       />
     </main>
   );

@@ -27,18 +27,20 @@ async function requestBooking(
 export function BookingForm({
   stylists,
   whatsapp,
-  localPreview,
+  initialService,
+  localOnly,
   today,
   lastDate,
 }: {
   stylists: StylistOption[];
   whatsapp?: string;
-  localPreview: boolean;
+  initialService: string;
+  localOnly: boolean;
   today: string;
   lastDate: string;
 }) {
   const [mode, setMode] = useState<Mode>("new");
-  const [service, setService] = useState<string>(services[0].id);
+  const [service, setService] = useState(initialService);
   const [stylist, setStylist] = useState(stylists[0]?.id ?? "");
   const [date, setDate] = useState(today);
   const [time, setTime] = useState("");
@@ -117,7 +119,7 @@ export function BookingForm({
     setNotice("");
     setConfirmCancel(false);
     setMode("new");
-    setService(services[0].id);
+    setService(initialService);
     setStylist(stylists[0]?.id ?? "");
     setDate(today);
     resetSlots();
@@ -215,9 +217,10 @@ export function BookingForm({
         ← Global Hair Saloon
       </Link>
       <h1>{title}</h1>
-      {localPreview && (
+      {localOnly && (
         <p className="booking-note">
-          Local preview. Appointments here are saved on this device only.
+          This booking is saved on the local server and is separate from the
+          salon’s live calendar.
         </p>
       )}
       {notice && <p role="status">{notice}</p>}
