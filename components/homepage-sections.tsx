@@ -2,27 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookingScreen } from "./booking-screen";
 import { GalleryStrip } from "./gallery-strip";
-
-const services = [
-  {
-    id: "haircut",
-    name: "Haircuts",
-    description:
-      "A tidy-up, a fresh fade, or a change of shape. Talk through the look with your stylist before the cut.",
-  },
-  {
-    id: "beard",
-    name: "Beard grooming",
-    description:
-      "Beard trims and shaping, from a light clean-up to a more defined outline.",
-  },
-  {
-    id: "styling",
-    name: "Styling",
-    description:
-      "A finish that suits your haircut and how you like to wear it.",
-  },
-];
+import { displayPrice } from "../lib/booking-options";
+import { listServices } from "../lib/booking-store";
 
 const reviews = [
   {
@@ -51,6 +32,7 @@ export function HomepageSections({
   bookingService?: string | string[];
   hairstyleReference?: string;
 }) {
+  const services = listServices();
   return (
     <div className="home-sections">
       <section
@@ -78,14 +60,14 @@ export function HomepageSections({
             <p className="section-label">Services</p>
             <h2 id="services-heading">The craft</h2>
             <div className="service-list">
-              {services.map(({ id, name, description }) => (
+              {services.map(({ id, name, description, pricePkr }) => (
                 <div className="service-entry" key={id}>
                   <details name="salon-service">
                     <summary>
                       {name}
                       <span className="service-toggle" aria-hidden="true" />
                     </summary>
-                    <p>{description}</p>
+                    <p>{description}{pricePkr !== null ? ` · ${displayPrice(pricePkr)}` : ""}</p>
                   </details>
                   <Link
                     className="section-button service-book"

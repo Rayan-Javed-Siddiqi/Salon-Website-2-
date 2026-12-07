@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { displayTime, services, type Receipt } from "../lib/booking-options";
+import { displayPrice, displayTime, type Receipt, type SalonService } from "../lib/booking-options";
 
 type BookingResponse = {
   slots?: string[];
@@ -28,6 +28,7 @@ export function BookingForm({
   stylists,
   whatsapp,
   initialService,
+  services,
   hairstyleReference,
   embedded,
   localOnly,
@@ -37,6 +38,7 @@ export function BookingForm({
   stylists: StylistOption[];
   whatsapp?: string;
   initialService: string;
+  services: SalonService[];
   hairstyleReference: string;
   embedded: boolean;
   localOnly: boolean;
@@ -215,15 +217,17 @@ export function BookingForm({
     void submit(action, new FormData(event.currentTarget));
   }
 
+  const receiptTitles = {
+    confirmed: "Booking confirmed",
+    cancelled: "Booking cancelled",
+    completed: "Appointment completed",
+    "no-show": "Appointment marked no-show",
+  };
+  const selectedPrice = services.find((item) => item.id === service)?.pricePkr ?? null;
   const title =
-    mode === "lookup"
-      ? "Find your booking"
-      : mode === "reschedule"
-        ? "Reschedule appointment"
-        : mode === "receipt"
-          ? booking?.status === "cancelled"
-            ? "Booking cancelled"
-            : "Booking confirmed"
+    mode === "lookup" ? "Find your booking"
+      : mode === "reschedule" ? "Reschedule appointment"
+        : mode === "receipt" && booking ? receiptTitles[booking.status]
           : "Book an appointment";
 
   return (
@@ -234,6 +238,7 @@ export function BookingForm({
         </Link>
       )}
       {embedded ? <h2 id="booking-heading">{title}</h2> : <h1>{title}</h1>}
+      {!initialService && mode === "new" && <p role="status">Online booking is currently unavailable. Please call the salon.</p>}
       {localOnly && (
         <p className="booking-note">
           This booking is saved on the local server and is separate from the
@@ -250,10 +255,11 @@ export function BookingForm({
       {mode === "receipt" && booking ? (
         <div className="booking-receipt">
           <dl>
+            {booking.pricePkr != null && <div><dt>Price</dt><dd>{displayPrice(booking.pricePkr)}</dd></div>}
             <div>
               <dt>Service</dt>
               <dd>
-                {services.find((item) => item.id === booking.service)?.name ??
+                {booking.serviceName ?? services.find((item) => item.id === booking.service)?.name ??
                   booking.service}
               </dd>
             </div>
@@ -273,9 +279,7 @@ export function BookingForm({
             <div>
               <dt>Status</dt>
               <dd>
-                {booking.status === "cancelled"
-                  ? "Cancelled"
-                  : "Confirmed · Pay at salon"}
+                {{ confirmed: "Confirmed · Pay at salon", cancelled: "Cancelled", completed: "Completed", "no-show": "No-show" }[booking.status]}
               </dd>
             </div>
           </dl>
@@ -365,6 +369,9 @@ export function BookingForm({
         </form>
       ) : (
         <form onSubmit={submitForm} className="booking-form">
+          {mode !== "reschedule" && !hairstyleReference && (
+            <Link href="/style-lab">Choose a hairstyle in Style Lab (optional)</Link>
+          )}
           <div className="booking-fields">
             <label>
               Service
@@ -376,9 +383,9 @@ export function BookingForm({
                   resetSlots();
                 }}
               >
-                {services.map((item) => (
+                {services.filter((item) => item.active || (mode === "reschedule" && item.id === service)).map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name} · {item.minutes} min
+                    {item.name} · {item.minutes} min{item.pricePkr !== null ? ` · ${displayPrice(item.pricePkr)}` : ""}
                   </option>
                 ))}
               </select>
@@ -477,7 +484,9 @@ export function BookingForm({
                   defaultValue={hairstyleReference}
                 />
               </label>
-              <p className="booking-note">Pay at the salon.</p>
+              <p className="booking-note">
+                {selectedPrice !== null && `${displayPrice(selectedPrice)} · `}Pay at the salon.
+              </p>
             </>
           )}
           <div className="booking-actions">

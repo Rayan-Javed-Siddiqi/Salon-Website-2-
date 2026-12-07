@@ -4,6 +4,25 @@ export const services = [
   { id: "styling", name: "Styling", minutes: 45 },
 ] as const;
 
+export type SalonService = {
+  id: string;
+  name: string;
+  minutes: number;
+  description: string;
+  pricePkr: number | null;
+  active: number;
+};
+
+export const defaultServiceDescriptions: Record<string, string> = {
+  haircut: "A tidy-up, a fresh fade, or a change of shape. Talk through the look with your stylist before the cut.",
+  beard: "Beard trims and shaping, from a light clean-up to a more defined outline.",
+  styling: "A finish that suits your haircut and how you like to wear it.",
+};
+
+export function displayPrice(value: number | null) {
+  return value === null ? "" : `PKR ${value.toLocaleString("en-PK")}`;
+}
+
 export type Stylist = {
   id: string;
   name: string;
@@ -42,5 +61,7 @@ export type Receipt = {
   stylist: string;
   date: string;
   time: string;
-  status: "confirmed" | "cancelled";
+  status: "confirmed" | "cancelled" | "completed" | "no-show";
+  serviceName?: string;
+  pricePkr?: number | null;
 };

@@ -1,6 +1,6 @@
 import { BookingForm } from "./booking-form";
-import { dateFormat, services } from "../lib/booking-options";
-import { getStylists } from "../lib/booking-store";
+import { dateFormat } from "../lib/booking-options";
+import { getStylists, listServices } from "../lib/booking-store";
 
 function bookingDateRange(now = Date.now()) {
   return {
@@ -18,8 +18,9 @@ export function BookingScreen({
   embedded?: boolean;
   hairstyleReference?: string;
 }) {
-  const initialService =
-    services.find((item) => item.id === service)?.id ?? services[0].id;
+  const services = listServices(true);
+  const active = services.filter((item) => item.active);
+  const initialService = active.find((item) => item.id === service)?.id ?? active[0]?.id ?? "";
   const { today, lastDate } = bookingDateRange();
   const whatsapp = process.env.BOOKING_WHATSAPP_NUMBER;
 
@@ -28,6 +29,7 @@ export function BookingScreen({
       key={initialService + hairstyleReference}
       hairstyleReference={hairstyleReference}
       initialService={initialService}
+      services={services}
       embedded={embedded}
       stylists={getStylists().map(({ id, name }) => ({ id, name }))}
       whatsapp={

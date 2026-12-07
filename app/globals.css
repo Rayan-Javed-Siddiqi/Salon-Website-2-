@@ -672,3 +672,77 @@ details[open] .service-toggle::before { content: "−"; }
   from { opacity: 1; visibility: visible; }
   to { opacity: 0; visibility: hidden; }
 }
+.salon-admin {
+  min-height: 100svh;
+  background: #0b1029;
+  color: #e0e8ff;
+  font: .95rem/1.55 system-ui, sans-serif;
+}
+.admin-header, .admin-content { padding-inline: clamp(1rem, 4vw, 3.5rem); }
+.admin-header {
+  min-height: 66px; display: flex; justify-content: space-between; align-items: center;
+  gap: .75rem; border-bottom: 1px solid #424674;
+}
+.admin-brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.15rem; font-weight: 750; }
+.admin-content { max-width: 100rem; padding-block: 1.4rem 3.5rem; margin: auto; }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.6rem; }
+.admin-tabs a, .admin-button {
+  display: inline-flex; min-height: 42px; align-items: center; justify-content: center;
+  border: 1px solid #6b75ba; border-radius: .5rem; padding: .5rem .85rem; text-decoration: none;
+}
+.admin-tabs a[aria-current] { background: #383476; border-color: #a7a4ff; }
+.salon-admin h1, .salon-admin h2, .salon-admin h3 { font-weight: 750; color: #ccd9ff; }
+.salon-admin h1 { font-size: clamp(1.65rem, 3vw, 2.5rem); margin: 0 0 .65rem; }
+.salon-admin h2 { font-size: 1.2rem; }
+.salon-admin h3 { font-size: .95rem; }
+.admin-surface { background: #151c3d; border: 1px solid #4c5487; border-radius: .65rem; }
+.admin-button { font-weight: 650; background: #304cb3; color: #f2f5ff; cursor: pointer; }
+.admin-button-secondary { background: #1b254d; }
+.admin-button:hover, .admin-tabs a:hover { background: #3a4283; }
+.admin-button:disabled { opacity: .55; cursor: default; }
+.salon-admin :is(a,button,input,select,textarea,summary):focus-visible { outline: 2px solid #b5c5ff; outline-offset: 2px; }
+.admin-login { width: min(32rem, calc(100% - 2rem)); margin: clamp(2rem, 9vw, 6rem) auto; padding: clamp(1rem, 4vw, 1.9rem); }
+.admin-form, .admin-filters, .admin-fields, .admin-hour-row { display: grid; gap: .75rem; }
+.admin-form { margin-top: .85rem; justify-items: start; }
+.admin-form label, .admin-fields, .admin-hint, .admin-error, .admin-success { width: 100%; }
+.salon-admin label { display: grid; min-width: 0; gap: .26rem; color: #c4d1f7; font-weight: 650; font-size: .85rem; }
+.salon-admin :is(input:not([type=checkbox]), select, textarea) {
+  width: 100%; min-width: 0; min-height: 40px; padding: .42rem .55rem;
+  border: 1px solid #6573ae; border-radius: .4rem; background: #0f1734; color: #e0e8ff;
+}
+.admin-filters { display: flex; flex-wrap: wrap; align-items: end; margin-block: .95rem 1.15rem; }
+.admin-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-table-wrap { overflow: auto; }
+.admin-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.admin-table :is(th,td) { padding: .6rem .75rem; text-align: left; border-bottom: 1px solid #3b4677; }
+.admin-table th { color: #c7d7ff; }
+.admin-selected { background: #25265b; }
+.admin-status { color: #c4d2ff; }
+.admin-empty { padding: 1rem .75rem; color: #bac6eb; }
+.admin-appointment-grid, .admin-availability-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(19rem, .85fr); align-items: start; gap: 1rem; }
+.admin-details { padding: 1rem; min-width: 0; }
+.admin-details-heading, .admin-blocks li { display: flex; justify-content: space-between; gap: .65rem; align-items: center; }
+.admin-details-heading a { padding-inline: .4rem; font-size: 1.35rem; }
+.admin-summary { display: grid; grid-template-columns: auto 1fr; gap: .35rem .8rem; margin-block: .85rem; overflow-wrap: anywhere; }
+.admin-summary dt { color: #b6c3ea; }
+.admin-summary dd { margin: 0; }
+.admin-reference { border-block: 1px solid #414b80; padding-block: .65rem; overflow-wrap: anywhere; }
+.admin-service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin-top: 1rem; }
+.admin-service { padding: .85rem; }
+.admin-service summary { cursor: pointer; font-weight: 700; }
+.admin-service summary small { margin-left: .6rem; color: #b4c2ec; }
+.salon-admin .admin-check { display: flex; align-items: center; flex-wrap: wrap; }
+.admin-hour-row { grid-template-columns: minmax(5rem, 1fr) repeat(3, minmax(0, 1fr)) auto; align-items: end; padding: .55rem 0; border-bottom: 1px solid #3b4677; }
+.admin-hour-row strong { align-self: center; font-size: .86rem; }
+.admin-hour-row :is(.admin-error,.admin-success) { grid-column: 1 / -1; }
+.admin-hint { color: #b9c5eb; font-size: .85rem; margin-top: .45rem; }
+.admin-blocks { list-style: none; margin-top: .9rem; display: grid; gap: .5rem; }
+.admin-blocks li { border-top: 1px solid #3b4677; padding-top: .5rem; overflow-wrap: anywhere; }
+.admin-error, .admin-success { border-radius: .4rem; padding: .45rem .65rem; }
+.admin-error { background: #492744; color: #ffe1f1; }
+.admin-success { background: #214151; color: #d0faf3; }
+@media (max-width: 900px) { .admin-appointment-grid, .admin-availability-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .admin-service-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-hour-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

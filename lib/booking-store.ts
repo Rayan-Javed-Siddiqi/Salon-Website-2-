@@ -4,23 +4,28 @@ import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
   dateFormat,
+  defaultServiceDescriptions,
   sampleStylist,
   services,
   type Receipt,
+  type SalonService,
   type Stylist,
 } from "./booking-options";
 
-type Appointment = {
+export type Appointment = {
   id: number;
   service: string;
   stylist: string;
   date: string;
   start: number;
   end: number;
-  status: Receipt["status"];
+  status: "confirmed" | "cancelled";
+  outcome?: "completed" | "no-show" | null;
+  service_name?: string | null;
+  price_pkr?: number | null;
 };
 
-type Selection = {
+export type Selection = {
   service: string;
   stylist: string;
   date: string;
@@ -38,7 +43,7 @@ export class BookingError extends Error {
 
 let database: DatabaseSync | undefined;
 
-function db() {
+export function bookingDb() {
   if (process.env.VERCEL) {
     throw new BookingError(
       "Online booking is unavailable. Please call the salon.",
@@ -68,12 +73,75 @@ function db() {
         hairstyle TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled'))
       );
+      CREATE TABLE IF NOT EXISTS booking_services (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL,
+        minutes INTEGER NOT NULL CHECK (minutes >= 15 AND minutes <= 240),
+        price_pkr INTEGER CHECK (price_pkr >= 0),
+        active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1))
+      );
+      CREATE TABLE IF NOT EXISTS booking_hours (
+        stylist TEXT NOT NULL, weekday INTEGER NOT NULL CHECK (weekday BETWEEN 0 AND 6),
+        opens TEXT, closes TEXT, PRIMARY KEY (stylist, weekday)
+      );
+      CREATE TABLE IF NOT EXISTS booking_blocks (
+        id INTEGER PRIMARY KEY, stylist TEXT NOT NULL, date TEXT NOT NULL,
+        start INTEGER NOT NULL, end INTEGER NOT NULL CHECK (end > start), reason TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS booking_blocks_by_date ON booking_blocks (stylist, date);
       CREATE INDEX IF NOT EXISTS appointments_by_slot
         ON appointments (stylist, date, start, end) WHERE status = 'confirmed';
     `);
+    connection.exec("BEGIN IMMEDIATE");
+    try {
+      const columns = connection.prepare("PRAGMA table_info(appointments)").all();
+      if (!columns.some((column) => column.name === "outcome")) {
+        connection.exec("ALTER TABLE appointments ADD COLUMN outcome TEXT");
+      }
+      if (!columns.some((column) => column.name === "service_name")) {
+        connection.exec("ALTER TABLE appointments ADD COLUMN service_name TEXT");
+      }
+      if (!columns.some((column) => column.name === "price_pkr")) {
+        connection.exec("ALTER TABLE appointments ADD COLUMN price_pkr INTEGER");
+      }
+      const seed = connection.prepare(`
+        INSERT OR IGNORE INTO booking_services (id, name, description, minutes)
+        VALUES (?, ?, ?, ?)
+      `);
+      for (const item of services) {
+        seed.run(item.id, item.name, defaultServiceDescriptions[item.id], item.minutes);
+      }
+      connection.exec("COMMIT");
+    } catch (error) {
+      connection.exec("ROLLBACK");
+      connection.close();
+      throw error;
+    }
     database = connection;
   }
   return database;
+}
+
+export function listServices(includeArchived = false): SalonService[] {
+  if (process.env.VERCEL) {
+    return services.map((item) => ({
+      ...item, description: defaultServiceDescriptions[item.id], pricePkr: null, active: 1,
+    }));
+  }
+  const rows = bookingDb().prepare(`
+    SELECT id, name, description, minutes, price_pkr AS pricePkr, active
+    FROM booking_services
+    WHERE active = 1 OR ? = 1 ORDER BY rowid
+  `).all(Number(includeArchived)) as SalonService[];
+  // SQLite returns null-prototype rows. React client props need plain objects.
+  return rows.map((row) => ({ ...row }));
+}
+
+export function effectiveHours(connection: DatabaseSync, stylist: Stylist, day: number) {
+  const override = connection.prepare(`
+    SELECT opens, closes FROM booking_hours WHERE stylist = ? AND weekday = ?
+  `).get(stylist.id, day) as { opens: string | null; closes: string | null } | undefined;
+  if (!override) return stylist.shifts[day];
+  return override.opens && override.closes ? [override.opens, override.closes] as const : undefined;
 }
 
 export function getStylists(): readonly Stylist[] {
@@ -81,8 +149,8 @@ export function getStylists(): readonly Stylist[] {
   return config ? (JSON.parse(config) as Stylist[]) : [sampleStylist];
 }
 
-function transaction<T>(operation: (connection: DatabaseSync) => T) {
-  const connection = db();
+export function bookingTransaction<T>(operation: (connection: DatabaseSync) => T) {
+  const connection = bookingDb();
   connection.exec("BEGIN IMMEDIATE");
   try {
     const result = operation(connection);
@@ -94,23 +162,25 @@ function transaction<T>(operation: (connection: DatabaseSync) => T) {
   }
 }
 
-function minuteValue(time: string) {
+export function minuteValue(time: string) {
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;
 }
 
-function formatTime(minutes: number) {
+export function formatTime(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-function startsAt(date: string, minutes: number) {
+export function startsAt(date: string, minutes: number) {
   return Date.parse(`${date}T${formatTime(minutes)}:00+05:00`);
 }
 
-function schedule(selection: Omit<Selection, "time">) {
-  const service = services.find((item) => item.id === selection.service);
+function schedule(selection: Omit<Selection, "time">, connection: DatabaseSync, existingMinutes?: number) {
+  const service = connection.prepare(`
+    SELECT id, name, minutes, price_pkr AS pricePkr, active FROM booking_services WHERE id = ?
+  `).get(selection.service) as Pick<SalonService, "id" | "name" | "minutes" | "pricePkr" | "active"> | undefined;
   const stylist = getStylists().find((item) => item.id === selection.stylist);
-  if (!service || !stylist)
+  if (!service || !stylist || (!service.active && existingMinutes === undefined))
     throw new BookingError("Choose a service and stylist.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(selection.date))
     throw new BookingError("Choose a valid appointment date.");
@@ -128,39 +198,41 @@ function schedule(selection: Omit<Selection, "time">) {
   ) {
     throw new BookingError("Choose a date within the next 60 days.");
   }
-  const shift = stylist.shifts[day.getUTCDay()];
-  return { service, stylist, shift };
+  const shift = effectiveHours(connection, stylist, day.getUTCDay());
+  return { service, shift, minutes: existingMinutes ?? service.minutes };
 }
 
 function available(
   selection: Omit<Selection, "time">,
   connection: DatabaseSync,
-  ignoreId = 0,
+  existing?: Appointment,
+  leadMinutes = 30,
 ) {
-  const { service, shift } = schedule(selection);
+  const { minutes, shift } = schedule(selection, connection, existing && existing.end - existing.start);
   if (!shift) return [];
   const reservations = connection
     .prepare(
       `
     SELECT start, end FROM appointments
     WHERE stylist = ? AND date = ? AND status = 'confirmed' AND id <> ?
+    UNION ALL SELECT start, end FROM booking_blocks WHERE stylist = ? AND date = ?
   `,
     )
-    .all(selection.stylist, selection.date, ignoreId) as {
+    .all(selection.stylist, selection.date, existing?.id ?? 0, selection.stylist, selection.date) as {
     start: number;
     end: number;
   }[];
   const slots: string[] = [];
-  const earliest = Date.now() + 30 * 60_000;
+  const earliest = Date.now() + leadMinutes * 60_000;
   for (
     let start = minuteValue(shift[0]);
-    start + service.minutes <= minuteValue(shift[1]);
+    start + minutes <= minuteValue(shift[1]);
     start += 15
   ) {
     if (
       startsAt(selection.date, start) >= earliest &&
       !reservations.some(
-        ({ start: from, end }) => start < end && start + service.minutes > from,
+        ({ start: from, end }) => start < end && start + minutes > from,
       )
     ) {
       slots.push(formatTime(start));
@@ -173,31 +245,32 @@ export function listAvailability(
   selection: Omit<Selection, "time">,
   token?: string,
 ) {
-  const connection = db();
+  const connection = bookingDb();
   if (!token) return available(selection, connection);
   const row = findBooking(token, connection);
   ensureUpcoming(row);
   return available(
     { date: selection.date, service: row.service, stylist: row.stylist },
     connection,
-    row.id,
+    row,
   );
 }
 
-function enforceSlot(
+export function enforceSlot(
   selection: Selection,
   connection: DatabaseSync,
-  ignoreId = 0,
+  existing?: Appointment,
+  leadMinutes = 30,
 ) {
-  if (!available(selection, connection, ignoreId).includes(selection.time)) {
+  if (!available(selection, connection, existing, leadMinutes).includes(selection.time)) {
     throw new BookingError(
       "That time is unavailable. Choose another slot.",
       409,
     );
   }
-  const { service } = schedule(selection);
+  const { service, minutes } = schedule(selection, connection, existing && existing.end - existing.start);
   const start = minuteValue(selection.time);
-  return { start, end: start + service.minutes };
+  return { start, end: start + minutes, service };
 }
 
 function hash(token: string) {
@@ -209,7 +282,7 @@ function findBooking(token: string, connection: DatabaseSync) {
     throw new BookingError("Booking code not found.", 404);
   const row = connection
     .prepare(
-      "SELECT id, service, stylist, date, start, end, status FROM appointments WHERE token_hash = ?",
+      "SELECT id, service, stylist, date, start, end, status, outcome, service_name, price_pkr FROM appointments WHERE token_hash = ?",
     )
     .get(hash(token)) as Appointment | undefined;
   if (!row) throw new BookingError("Booking code not found.", 404);
@@ -222,13 +295,15 @@ function receipt(row: Appointment): Receipt {
     stylist: row.stylist,
     date: row.date,
     time: formatTime(row.start),
-    status: row.status,
+    status: row.outcome ?? row.status,
+    serviceName: row.service_name ?? undefined,
+    pricePkr: row.price_pkr,
   };
 }
 
 function ensureUpcoming(row: Appointment) {
   if (
-    row.status !== "confirmed" ||
+    row.status !== "confirmed" || row.outcome ||
     startsAt(row.date, row.start) <= Date.now()
   ) {
     throw new BookingError(
@@ -255,14 +330,14 @@ export function createBooking(
       "Enter your name, a valid phone number, and a short hairstyle note if needed.",
     );
   }
-  return transaction((connection) => {
-    const { start, end } = enforceSlot(selection, connection);
+  return bookingTransaction((connection) => {
+    const { start, end, service } = enforceSlot(selection, connection);
     const token = randomBytes(24).toString("hex");
     const result = connection
       .prepare(
         `
-      INSERT INTO appointments (token_hash, service, stylist, date, start, end, name, phone, hairstyle)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO appointments (token_hash, service, stylist, date, start, end, name, phone, hairstyle, service_name, price_pkr)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
       )
       .run(
@@ -275,6 +350,8 @@ export function createBooking(
         customer.name,
         customer.phone,
         customer.hairstyle,
+        service.name,
+        service.pricePkr,
       );
     const details = receipt({
       ...selection,
@@ -282,6 +359,8 @@ export function createBooking(
       start,
       end,
       status: "confirmed",
+      service_name: service.name,
+      price_pkr: service.pricePkr,
     });
     return { token, booking: details };
   });
@@ -292,8 +371,8 @@ export function manageBooking(
   action: string,
   selection: Pick<Selection, "date" | "time">,
 ) {
-  if (action === "lookup") return receipt(findBooking(token, db()));
-  return transaction((connection) => {
+  if (action === "lookup") return receipt(findBooking(token, bookingDb()));
+  return bookingTransaction((connection) => {
     const row = findBooking(token, connection);
     ensureUpcoming(row);
     if (action === "cancel") {
@@ -307,7 +386,7 @@ export function manageBooking(
     const { start, end } = enforceSlot(
       { ...selection, service: row.service, stylist: row.stylist },
       connection,
-      row.id,
+      row,
     );
     connection
       .prepare(
