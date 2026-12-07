@@ -11,10 +11,6 @@ const pages: Record<string, { title: string; message: string }> = {
     title: "Contact",
     message: "Street 102, I-8/4, Islamabad, Pakistan",
   },
-  booking: {
-    title: "Book Appointment",
-    message: "Check availability on the existing salon booking page.",
-  },
   "style-lab": {
     title: "Style Lab",
     message: "The interactive hairstyle simulator is coming soon.",
@@ -53,13 +49,6 @@ export default async function TemporaryPage({ params }: RouteProps) {
           <p>Monday–Saturday, 9 am–10 pm</p>
           <p>Sunday, 10 am–8 pm</p>
         </address>
-      )}
-      {page === "booking" && (
-        <p className="mt-5">
-          <a className="section-button" href="https://salon-website-tawny.vercel.app/#booking">
-            Open salon booking
-          </a>
-        </p>
       )}
     </main>
   );
