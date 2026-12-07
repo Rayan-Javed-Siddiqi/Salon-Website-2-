@@ -11,10 +11,6 @@ const pages: Record<string, { title: string; message: string }> = {
     title: "Contact",
     message: "Street 102, I-8/4, Islamabad, Pakistan",
   },
-  "style-lab": {
-    title: "Style Lab",
-    message: "The interactive hairstyle simulator is coming soon.",
-  },
 };
 
 type RouteProps = { params: Promise<{ page: string }> };
@@ -38,7 +34,9 @@ export default async function TemporaryPage({ params }: RouteProps) {
   const { title, message } = pages[page];
   return (
     <main className="temporary">
-      <Link className="section-button" href="/">Back to Global Hair Saloon</Link>
+      <Link className="section-button" href="/">
+        Back to Global Hair Saloon
+      </Link>
       <h1>{title}</h1>
       <p>{message}</p>
       {page === "contact" && (

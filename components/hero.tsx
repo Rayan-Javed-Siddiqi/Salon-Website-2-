@@ -16,7 +16,7 @@ export function Hero() {
       </header>
       <div className="actions">
         <a href="#booking">Book Appointment</a>
-        <Link href="#style-lab">Explore Style Lab</Link>
+        <Link href="/style-lab">Explore Style Lab</Link>
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ Build the approved galaxy hero and Next.js foundation. Review visual references 
 
 ## Subsequent stages
 
-Create Style Lab with hairstyle selection and optional feature-flagged image generation. Connect selections to appointment booking with stylist availability, WhatsApp and pay at salon. Plan Supabase for data and secure admin access. Add admin workflows for pricing, services, schedules and settings.
+Style Lab provides preset face and hairstyle selection with a reference carried into booking. A future photo-upload mode can resolve previews through a separate image-processing provider. Live customer booking still needs verified stylist availability and production storage. Plan Supabase for data and secure admin access. Add admin workflows for pricing, services, schedules and settings.
 
 
 ## Original site audit

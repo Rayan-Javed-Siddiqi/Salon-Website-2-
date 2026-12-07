@@ -13,3 +13,9 @@ Services expand in place, and every Book Now link jumps to the homepage booking 
 ## Motion and booking navigation
 
 The hero booking action is a native fragment link to the focusable homepage booking section. Tools drift at independent speeds and depths. Cursor repulsion moves each spring target with a soft distance falloff and the tools settle back into the drift. Metallic highlights use cached sprites. The fixed rift has a low-intensity shimmer and section content eases into view on browsers that support scroll-driven animations. Reduced motion uses a still field, immediate navigation and static controls.
+
+## Style Lab
+
+Use the approved violet glass layout with one generated portrait and two keyboard-accessible sets of selectors. Presets use three fictional face models and three styles, with a stable base portrait and a softly blended hair region. Portrait assets are used only on /style-lab. Generated portraits are labeled in the preview. Book this look passes allow-listed model and hairstyle IDs into the editable booking reference.
+
+The preset resolver is separate from the view and from booking. A future photo-upload flow can use a separate permission and image-processing path with its own preview renderer and reuse the hairstyle catalog and booking reference. The current page sends no photos.

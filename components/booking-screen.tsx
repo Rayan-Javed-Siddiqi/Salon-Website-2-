@@ -11,10 +11,12 @@ function bookingDateRange(now = Date.now()) {
 
 export function BookingScreen({
   service,
+  hairstyleReference = "",
   embedded = false,
 }: {
   service?: string | string[];
   embedded?: boolean;
+  hairstyleReference?: string;
 }) {
   const initialService =
     services.find((item) => item.id === service)?.id ?? services[0].id;
@@ -23,7 +25,8 @@ export function BookingScreen({
 
   return (
     <BookingForm
-      key={initialService}
+      key={initialService + hairstyleReference}
+      hairstyleReference={hairstyleReference}
       initialService={initialService}
       embedded={embedded}
       stylists={getStylists().map(({ id, name }) => ({ id, name }))}

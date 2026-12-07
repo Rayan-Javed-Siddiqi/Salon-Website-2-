@@ -46,8 +46,10 @@ const directions = "https://maps.app.goo.gl/VbVcrJQ132Wo4tNg8?g_st=ic";
 
 export function HomepageSections({
   bookingService,
+  hairstyleReference,
 }: {
   bookingService?: string | string[];
+  hairstyleReference?: string;
 }) {
   return (
     <div className="home-sections">
@@ -110,7 +112,6 @@ export function HomepageSections({
       >
         <div className="home-section">
           <div className="section-copy">
-            <p className="section-label">Coming soon</p>
             <h2 id="lab-heading">Style Lab</h2>
             <p>Preview different hairstyles before you choose your next cut.</p>
             <Link className="section-button" href="/style-lab">
@@ -168,7 +169,11 @@ export function HomepageSections({
         aria-labelledby="booking-heading"
         tabIndex={-1}
       >
-        <BookingScreen service={bookingService} embedded />
+        <BookingScreen
+          service={bookingService}
+          hairstyleReference={hairstyleReference}
+          embedded
+        />
       </section>
 
       <section

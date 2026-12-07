@@ -28,6 +28,7 @@ export function BookingForm({
   stylists,
   whatsapp,
   initialService,
+  hairstyleReference,
   embedded,
   localOnly,
   today,
@@ -36,6 +37,7 @@ export function BookingForm({
   stylists: StylistOption[];
   whatsapp?: string;
   initialService: string;
+  hairstyleReference: string;
   embedded: boolean;
   localOnly: boolean;
   today: string;
@@ -468,7 +470,12 @@ export function BookingForm({
               </div>
               <label>
                 Hairstyle or request (optional)
-                <textarea name="hairstyle" rows={2} maxLength={250} />
+                <textarea
+                  name="hairstyle"
+                  rows={2}
+                  maxLength={250}
+                  defaultValue={hairstyleReference}
+                />
               </label>
               <p className="booking-note">Pay at the salon.</p>
             </>
