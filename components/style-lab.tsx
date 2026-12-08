@@ -5,6 +5,7 @@ import { useId, useState, type CSSProperties } from "react";
 import {
   faceModels,
   hairstyles,
+  modelStyles,
   presetPreview,
   type FaceModel,
   type Hairstyle,
@@ -29,6 +30,7 @@ function Portrait({
   return (
     <div
       className="style-lab-portrait"
+      data-full-look={preview.portrait.endsWith("collection.webp")}
       style={position}
       role="img"
       aria-label={`Generated portrait. ${model.label} face, ${model.tone.toLowerCase()}, ${style.label.toLowerCase()} haircut.`}
@@ -57,8 +59,8 @@ function Portrait({
 }
 
 export function StyleLab() {
-  const [model, setModel] = useState<FaceModel>(faceModels[1]);
-  const [style, setStyle] = useState<Hairstyle>(hairstyles[0]);
+  const [model, setModel] = useState<FaceModel>(faceModels[3]);
+  const [style, setStyle] = useState<Hairstyle>(hairstyles[3]);
   const [previousStyle, setPreviousStyle] = useState(style);
   const group = useId();
 
@@ -81,7 +83,7 @@ export function StyleLab() {
         </div>
 
         <fieldset>
-          <legend>Face model</legend>
+          <legend>Explore on models</legend>
           <div className="style-lab-models">
             {faceModels.map((option) => (
               <label key={option.id}>
@@ -89,9 +91,18 @@ export function StyleLab() {
                   type="radio"
                   name={`${group}-model`}
                   checked={model.id === option.id}
-                  onChange={() => setModel(option)}
+                  onChange={() => {
+                    const nextStyle = modelStyles(option)[modelStyles(model).indexOf(style)];
+                    setModel(option);
+                    setStyle(nextStyle);
+                    setPreviousStyle(nextStyle);
+                  }}
                 />
                 <span>
+                  <i aria-hidden="true" className="model-swatch" style={{
+                    backgroundImage: `url(${presetPreview(option, modelStyles(option)[0]).portrait})`,
+                    backgroundPosition: `0% ${presetPreview(option, modelStyles(option)[0]).vertical}`,
+                  }} />
                   {option.label}
                   <small>{option.tone}</small>
                 </span>
@@ -103,7 +114,7 @@ export function StyleLab() {
         <fieldset>
           <legend>Hairstyle</legend>
           <div className="style-lab-styles">
-            {hairstyles.map((option) => (
+            {modelStyles(model).map((option) => (
               <label key={option.id}>
                 <input
                   type="radio"
@@ -114,7 +125,7 @@ export function StyleLab() {
                     setStyle(option);
                   }}
                 />
-                <span>{option.label}</span>
+                <span>{option.label}<small>{option.length}</small></span>
               </label>
             ))}
           </div>

@@ -14,9 +14,17 @@ export function Hero() {
           <Link href="#contact">Contact</Link>
         </nav>
       </header>
-      <div className="actions">
-        <a href="#booking">Book Appointment</a>
-        <Link href="/style-lab">Explore Style Lab</Link>
+      <div className="hero-intro section-copy" id="intro">
+        <p className="section-label">Our approach</p>
+        <h2>The art of hair</h2>
+        <p>
+          It starts with how you want to look and how you wear your hair every
+          day. We shape the cut, texture, and finish around that.
+        </p>
+        <div className="actions">
+          <a href="#booking">Book Appointment</a>
+          <Link href="/style-lab">Explore Style Lab</Link>
+        </div>
       </div>
     </section>
   );

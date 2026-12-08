@@ -35,73 +35,62 @@ export function HomepageSections({
   const services = listServices();
   return (
     <div className="home-sections">
-      <section
-        className="home-band intro-band"
-        id="intro"
-        aria-labelledby="intro-heading"
-      >
-        <div className="home-section section-copy">
-          <p className="section-label">Our approach</p>
-          <h2 id="intro-heading">The art of hair</h2>
-          <p>
-            It starts with how you want to look and how you wear your hair every
-            day. We shape the cut, texture, and finish around that.
-          </p>
-        </div>
-      </section>
-
-      <section
-        className="home-band services-band"
-        id="services"
-        aria-labelledby="services-heading"
-      >
-        <div className="home-section">
-          <div className="section-copy">
-            <p className="section-label">Services</p>
-            <h2 id="services-heading">The craft</h2>
-            <div className="service-list">
-              {services.map(({ id, name, description, pricePkr }) => (
-                <div className="service-entry" key={id}>
-                  <details name="salon-service">
-                    <summary>
-                      {name}
-                      <span className="service-toggle" aria-hidden="true" />
-                    </summary>
-                    <p>{description}{pricePkr !== null ? ` · ${displayPrice(pricePkr)}` : ""}</p>
-                  </details>
-                  <Link
-                    className="section-button service-book"
-                    aria-label={`Book now: ${name}`}
-                    href={{
-                      pathname: "/",
-                      query: { service: id },
-                      hash: "booking",
-                    }}
-                  >
-                    Book Now
-                  </Link>
-                </div>
-              ))}
+      <div className="services-lab-pair">
+        <section
+          className="home-band services-band"
+          id="services"
+          aria-labelledby="services-heading"
+        >
+          <div className="home-section">
+            <div className="section-copy">
+              <p className="section-label">Services</p>
+              <h2 id="services-heading">The craft</h2>
+              <div className="service-list">
+                {services.map(({ id, name, description, pricePkr }) => (
+                  <div className="service-entry" key={id}>
+                    <details name="salon-service">
+                      <summary>
+                        {name}
+                        <span className="service-toggle" aria-hidden="true" />
+                      </summary>
+                      <p>{description}{pricePkr !== null ? ` · ${displayPrice(pricePkr)}` : ""}</p>
+                    <Link
+                      className="section-button service-book"
+                      aria-label={`Book now: ${name}`}
+                      href={{
+                        pathname: "/",
+                        query: { service: id },
+                        hash: "booking",
+                      }}
+                    >
+                      Book Now
+                    </Link>
+                    </details>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section
-        className="home-band lab-band"
-        id="style-lab"
-        aria-labelledby="lab-heading"
-      >
-        <div className="home-section">
-          <div className="section-copy">
-            <h2 id="lab-heading">Style Lab</h2>
-            <p>Preview different hairstyles before you choose your next cut.</p>
-            <Link className="section-button" href="/style-lab">
-              Explore Style Lab
-            </Link>
+        <section
+          className="home-band lab-band"
+          id="style-lab"
+          aria-labelledby="lab-heading"
+        >
+          <div className="home-section">
+            <div className="section-copy">
+              <Image className="lab-wireframe" src="/style-lab/orb.svg" alt="" width={230} height={160} />
+              <h2 id="lab-heading">Style Lab</h2>
+              <p>Preview different hairstyles before you choose your next cut.</p>
+              <Link className="section-button" href="/style-lab">
+                Explore Style Lab
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+      </div>
 
       <section
         className="home-band gallery-band"

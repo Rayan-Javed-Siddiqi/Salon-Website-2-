@@ -1,3 +1,4 @@
+import { hostedBooking } from "../../../lib/hosted-booking";
 import { NextResponse } from "next/server";
 import {
   BookingError,
@@ -25,16 +26,24 @@ function failed(error: unknown) {
       );
 }
 
-export function GET(request: Request) {
+export async function GET(request: Request) {
   try {
     const parameters = new URL(request.url).searchParams;
-    return json({
-      slots: listAvailability({
-        service: parameters.get("service") ?? "",
-        stylist: parameters.get("stylist") ?? "",
-        date: parameters.get("date") ?? "",
-      }),
-    });
+    const selection = {
+      service: parameters.get("service") ?? "",
+      stylist: parameters.get("stylist") ?? "",
+      date: parameters.get("date") ?? "",
+      time: "",
+    };
+    if (process.env.VERCEL)
+      return json(
+        await hostedBooking("availability", selection, "", {
+          name: "",
+          phone: "",
+          hairstyle: "",
+        }),
+      );
+    return json({ slots: listAvailability(selection) });
   } catch (error) {
     return failed(error);
   }
@@ -63,6 +72,15 @@ export async function POST(request: Request) {
       date: field("date"),
       time: field("time"),
     };
+    if (process.env.VERCEL)
+      return json(
+        await hostedBooking(action, selection, field("token"), {
+          name: field("name"),
+          phone: field("phone"),
+          hairstyle: field("hairstyle"),
+        }),
+        action === "create" ? 201 : 200,
+      );
     if (action === "availability") {
       return json({ slots: listAvailability(selection, field("token")) });
     }
