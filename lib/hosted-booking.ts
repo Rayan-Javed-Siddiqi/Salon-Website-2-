@@ -29,13 +29,13 @@ async function database() {
       await tx`SELECT pg_advisory_xact_lock(86123401)`;
       await tx`CREATE SCHEMA IF NOT EXISTS salon_private`;
       await tx`REVOKE ALL ON SCHEMA salon_private FROM PUBLIC, anon, authenticated`;
-      await tx`CREATE TABLE IF NOT EXISTS salon_private.appointments (
+      await tx`CREATE TABLE IF NOT EXISTS salon_private.demo_appointments (
       reference text PRIMARY KEY, service text NOT NULL, stylist text NOT NULL, day text NOT NULL,
       first_min int NOT NULL, last_min int NOT NULL, customer text NOT NULL, phone text NOT NULL,
       hairstyle text NOT NULL, status text NOT NULL DEFAULT 'confirmed',
       CHECK (last_min > first_min), CHECK (status IN ('confirmed','cancelled'))
     )`;
-      await tx`CREATE INDEX IF NOT EXISTS salon_slots ON salon_private.appointments (stylist,day) WHERE status='confirmed'`;
+      await tx`CREATE INDEX IF NOT EXISTS salon_demo_slots ON salon_private.demo_appointments (stylist,day) WHERE status='confirmed'`;
     })
     .then(() => undefined)
     .catch((error) => {
@@ -62,7 +62,7 @@ async function find(tx: Tx, token: string) {
   const digest = createHash("sha256").update(token).digest("hex");
   const [row] = await tx<
     Row[]
-  >`SELECT reference,service,stylist,day,first_min,last_min,status FROM salon_private.appointments WHERE reference=${digest} FOR UPDATE`;
+  >`SELECT reference,service,stylist,day,first_min,last_min,status FROM salon_private.demo_appointments WHERE reference=${digest} FOR UPDATE`;
   if (!row) throw new BookingError("Booking code not found.", 404);
   return row;
 }
@@ -86,11 +86,6 @@ async function slots(tx: Tx, pick: Omit<Selection, "time">, existing?: Row) {
     throw new BookingError("Choose a date within the next 60 days.");
   const service = services.find((s) => s.id === pick.service);
   if (!service) throw new BookingError("Choose a service.");
-  if (!process.env.BOOKING_STYLISTS_JSON)
-    throw new BookingError(
-      "Please call the salon for appointment times while staff schedules are being confirmed.",
-      503,
-    );
   const stylist = getStylists().find((s) => s.id === pick.stylist);
   if (!stylist) throw new BookingError("Choose a stylist.");
   const shift = stylist.shifts[date.getUTCDay()];
@@ -101,7 +96,7 @@ async function slots(tx: Tx, pick: Omit<Selection, "time">, existing?: Row) {
   if (shift) {
     const busy = await tx<
       Row[]
-    >`SELECT first_min,last_min FROM salon_private.appointments WHERE stylist=${stylist.id} AND day=${pick.date} AND status='confirmed' AND reference<>${existing?.reference ?? ""}`;
+    >`SELECT first_min,last_min FROM salon_private.demo_appointments WHERE stylist=${stylist.id} AND day=${pick.date} AND status='confirmed' AND reference<>${existing?.reference ?? ""}`;
     for (
       let start = minuteValue(shift[0]);
       start + duration <= minuteValue(shift[1]);
@@ -139,7 +134,7 @@ export async function hostedBooking(
           409,
         );
       if (action === "cancel") {
-        await tx`UPDATE salon_private.appointments SET status='cancelled' WHERE reference=${existing.reference}`;
+        await tx`UPDATE salon_private.demo_appointments SET status='cancelled' WHERE reference=${existing.reference}`;
         return { booking: receipt({ ...existing, status: "cancelled" }) };
       }
       pick = { ...pick, service: existing.service, stylist: existing.stylist };
@@ -167,7 +162,7 @@ export async function hostedBooking(
     const start = minuteValue(pick.time),
       end = start + duration;
     if (existing) {
-      await tx`UPDATE salon_private.appointments SET day=${pick.date},first_min=${start},last_min=${end} WHERE reference=${existing.reference}`;
+      await tx`UPDATE salon_private.demo_appointments SET day=${pick.date},first_min=${start},last_min=${end} WHERE reference=${existing.reference}`;
       return {
         booking: receipt({
           ...existing,
@@ -179,8 +174,8 @@ export async function hostedBooking(
     }
     const code = randomBytes(24).toString("hex"),
       reference = createHash("sha256").update(code).digest("hex");
-    await tx`INSERT INTO salon_private.appointments(reference,service,stylist,day,first_min,last_min,customer,phone,hairstyle)
-      VALUES(${reference},${pick.service},${pick.stylist},${pick.date},${start},${end},${customer.name},${customer.phone},${customer.hairstyle})`;
+    await tx`INSERT INTO salon_private.demo_appointments(reference,service,stylist,day,first_min,last_min,customer,phone,hairstyle)
+      VALUES(${reference},${pick.service},${pick.stylist},${pick.date},${start},${end},${'Demo visitor'},${''},${customer.hairstyle})`;
     return {
       token: code,
       booking: receipt({

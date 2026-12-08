@@ -792,3 +792,9 @@ details[open] .service-toggle::before { content: "−"; }
   .services-lab-pair { grid-template-columns: 1fr; gap: 1.8rem; }
   .services-lab-pair .lab-band { border-left: 0; border-top: 1px solid #8884b85c; padding: 1.5rem 0 0; }
 }
+.selfie-preview { border-top: 1px solid #77769366; padding-top: 1rem; }
+.selfie-preview summary, .selfie-preview button { cursor: pointer; }
+.selfie-preview p { margin: .65rem 0; color: #ced3ec; }
+.selfie-preview label { display: inline-block; border: 1px solid #8588b5; padding: .5rem .85rem; border-radius: 1rem; }
+.selfie-preview label:focus-within { outline: 2px solid #dfdfff; }
+.selfie-preview img { margin: .75rem 0; width: auto; max-height: 17rem; border-radius: .7rem; }

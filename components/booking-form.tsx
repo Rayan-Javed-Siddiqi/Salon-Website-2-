@@ -239,12 +239,10 @@ export function BookingForm({
       )}
       {embedded ? <h2 id="booking-heading">{title}</h2> : <h1>{title}</h1>}
       {!initialService && mode === "new" && <p role="status">Online booking is currently unavailable. Please call the salon.</p>}
-      {localOnly && (
-        <p className="booking-note">
-          This booking is saved on the local server and is separate from the
-          salon’s live calendar.
-        </p>
-      )}
+      <p className="booking-note">
+        Demo booking. Use fictional contact details. This simulates a visit and does not reserve a salon appointment.
+        {localOnly && " Saved locally."}
+      </p>
       {notice && <p role="status">{notice}</p>}
       {error && (
         <p role="alert" className="booking-error">

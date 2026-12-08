@@ -1,5 +1,6 @@
 "use client";
 
+import { SelfiePreview } from "./selfie-preview";
 import Link from "next/link";
 import { useId, useState, type CSSProperties } from "react";
 import {
@@ -144,6 +145,7 @@ export function StyleLab() {
         >
           Book this look <span aria-hidden="true">↗</span>
         </Link>
+        <SelfiePreview />
       </div>
     </div>
   );
